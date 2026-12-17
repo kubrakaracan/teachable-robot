@@ -1,0 +1,204 @@
+---
+/*
+ * Dumbbell comparison chart with tabs. All numbers are taken from the paper
+ * (Results; Tables S4 and S6; Baselines). Each row: optional baseline points
+ * -> Teachable Robot point, animated from the baseline when the panel opens.
+ */
+type Base = { label: string; pct: number; tone: "seq" | "vla" };
+type Row = {
+  name: string;
+  sub?: string;
+  tag?: "taught" | "new";
+  ours: { k: number; n: number };
+  base?: Base[];
+  total?: boolean;
+};
+type Panel = { id: string; label: string; title: string; note?: string; rows: Row[] };
+
+interface Props { id?: string }
+const { id = "success-chart" } = Astro.props;
+
+const panels: Panel[] = [
+  {
+    id: "process",
+    label: "By process",
+    title: "Factory-level (level V) success per process; ablation where it was run",
+    note: "Sequential switching keeps the same BOs, controller, specimens and start poses, but hands over at a tuned position threshold (10 trials per process).",
+    rows: [
+      { name: "Injection", sub: "muscle, vein", ours: { k: 20, n: 20 } },
+      { name: "Wiping", sub: "4 surface conditions", ours: { k: 5, n: 5 } },
+      { name: "Screwing", sub: "3 screws", ours: { k: 29, n: 30 }, base: [{ label: "Sequential switching", pct: 0, tone: "seq" }] },
+      { name: "Insertion", sub: "2 pegs", ours: { k: 19, n: 20 }, base: [{ label: "Sequential switching", pct: 30, tone: "seq" }] },
+      { name: "Plugging", sub: "USB-A, Ethernet", ours: { k: 18, n: 20 }, base: [{ label: "Sequential switching", pct: 40, tone: "seq" }] },
+      { name: "Unscrewing", sub: "3 screws", ours: { k: 24, n: 30 } },
+      { name: "All processes", sub: "16 specimens", ours: { k: 115, n: 125 }, total: true },
+    ],
+  },
+  {
+    id: "specimen",
+    label: "By specimen",
+    title: "One model per process, run unchanged on every specimen",
+    note: "“Taught” marks the one teaching specimen per process; every other specimen was never seen during teaching. Wiping ran 5 trials across its 4 surfaces.",
+    rows: [
+      { name: "USB-A", sub: "Plugging", tag: "taught", ours: { k: 10, n: 10 } },
+      { name: "Ethernet (RJ45)", sub: "Plugging", tag: "new", ours: { k: 8, n: 10 } },
+      { name: "Short peg", sub: "Insertion · clearance < 0.03 mm", tag: "taught", ours: { k: 10, n: 10 } },
+      { name: "Thin peg", sub: "Insertion · clearance < 0.07 mm", tag: "new", ours: { k: 9, n: 10 } },
+      { name: "Hex 6.12", sub: "Screwing", tag: "new", ours: { k: 10, n: 10 } },
+      { name: "Hex 6.20", sub: "Screwing", tag: "taught", ours: { k: 9, n: 10 } },
+      { name: "Wood TX10.12", sub: "Screwing", tag: "new", ours: { k: 10, n: 10 } },
+      { name: "Hex 6.12", sub: "Unscrewing", tag: "new", ours: { k: 8, n: 10 } },
+      { name: "Hex 6.20", sub: "Unscrewing", tag: "taught", ours: { k: 8, n: 10 } },
+      { name: "Wood TX10.12", sub: "Unscrewing", tag: "new", ours: { k: 8, n: 10 } },
+      { name: "Vein phantom", sub: "Injection", tag: "taught", ours: { k: 10, n: 10 } },
+      { name: "Muscle phantom", sub: "Injection", tag: "new", ours: { k: 10, n: 10 } },
+      { name: "Planar, curved, inclined, disturbed", sub: "Wiping (taught on planar)", ours: { k: 5, n: 5 } },
+    ],
+  },
+  {
+    id: "vla",
+    label: "vs frontier VLAs",
+    title: "Fine-tuned frontier VLAs under the strict criterion (20 trials each) vs the Teachable Robot at level V",
+    note: "VLA trials ended at a 90 s limit and were scored afterwards (level IV); the Teachable Robot ends the process itself and is scored at the stricter level V.",
+    rows: [
+      {
+        name: "Plugging", sub: "plug fully inserted", ours: { k: 18, n: 20 },
+        base: [
+          { label: "π0", pct: 0, tone: "vla" },
+          { label: "SmolVLA", pct: 0, tone: "vla" },
+          { label: "π0.5", pct: 0, tone: "vla" },
+        ],
+      },
+      {
+        name: "Wiping", sub: "area completely cleaned", ours: { k: 5, n: 5 },
+        base: [
+          { label: "π0", pct: 5, tone: "vla" },
+          { label: "SmolVLA", pct: 10, tone: "vla" },
+          { label: "π0.5", pct: 35, tone: "vla" },
+        ],
+      },
+    ],
+  },
+];
+
+const fmt = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1).replace(/\.0$/, ""));
+const groupBase = (bs?: Base[]): Base[] => {
+  const out: Base[] = [];
+  (bs ?? []).forEach((b) => {
+    const hit = out.find((o) => o.pct === b.pct);
+    if (hit) hit.label = `${hit.label} · ${b.label}`;
+    else out.push({ ...b });
+  });
+  return out;
+};
+const pctOf = (r: Row) => (100 * r.ours.k) / r.ours.n;
+---
+
+<div id={id} class="tr-chart not-prose" data-tr-chart>
+  <div class="tr-chart__bar">
+    <div class="tr-tabs" role="tablist" aria-label="Result set">
+      {panels.map((p, i) => (
+        <button role="tab" type="button" class="tr-tab" aria-selected={i === 0 ? "true" : "false"} data-panel={p.id}>{p.label}</button>
+      ))}
+    </div>
+    <button type="button" class="tr-sort" data-sort>Sort: paper order</button>
+  </div>
+
+  <div class="tr-legend">
+    <span><i class="dot seq"></i>Sequential switching (ablation)</span>
+    <span><i class="dot vla"></i>Fine-tuned frontier VLA</span>
+    <span><i class="dot ours"></i>Teachable Robot (ours)</span>
+  </div>
+
+  {panels.map((p, i) => (
+    <section class="tr-card" role="tabpanel" data-panel-id={p.id} hidden={i !== 0}>
+      <p class="tr-card__title">{p.title}</p>
+      <div class="tr-axis" aria-hidden="true">
+        <span></span>
+        <div class="tr-axis__ticks">{[0, 25, 50, 75, 100].map((t) => <span style={`left:${t}%`}>{t}%</span>)}</div>
+        <span></span>
+      </div>
+      <ol class="tr-rows">
+        {p.rows.map((r, idx) => {
+          const pct = pctOf(r);
+          const lo = r.base ? Math.min(...r.base.map((b) => b.pct)) : pct;
+          const hi = r.base ? Math.max(...r.base.map((b) => b.pct)) : pct;
+          return (
+            <li class:list={["tr-row", r.total && "is-total"]} data-order={idx} data-value={pct}>
+              <div class="tr-row__name">
+                <em>{r.name}</em>
+                {r.tag && <span class:list={["tr-tag", r.tag]}>{r.tag === "taught" ? "taught" : "new"}</span>}
+                {r.sub && <small>{r.sub}</small>}
+              </div>
+              <div class:list={["tr-track", r.base ? "has-base" : "no-base"]} style={`--from:${r.base ? hi : 0}%;--to:${pct}%`}>
+                {[25, 50, 75].map((t) => <i class="grid" style={`left:${t}%`}></i>)}
+                <span class="tr-link"></span>
+                {groupBase(r.base).map((b) => (
+                  <span class:list={["tr-dot", b.tone]} style={`left:${b.pct}%`} title={`${b.label}: ${fmt(b.pct)}%`}>
+                    <span class="tr-dot__label">{b.label}</span>
+                  </span>
+                ))}
+                <span class="tr-dot ours" title={`Teachable Robot: ${r.ours.k}/${r.ours.n}`}></span>
+              </div>
+              <div class="tr-row__value">
+                <strong>{fmt(Math.round(pct * 10) / 10)}<small>%</small></strong>
+                <span>{r.ours.k}/{r.ours.n}</span>
+                {r.base && r.base.length === 1 && <span class="from">from <b>{fmt(r.base[0].pct)}%</b></span>}
+                {r.base && r.base.length > 1 && <span class="from">VLAs <b>{lo === hi ? `${fmt(lo)}%` : `${fmt(lo)}–${fmt(hi)}%`}</b></span>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {p.note && <p class="tr-card__note">{p.note}</p>}
+    </section>
+  ))}
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-tr-chart]").forEach((root) => {
+      root.classList.add("is-pre");
+      const tabs = [...root.querySelectorAll(".tr-tab")];
+      const panels = [...root.querySelectorAll("[data-panel-id]")];
+      const sortBtn = root.querySelector("[data-sort]");
+      let sorted = false;
+      const animate = (panel) => {
+        panel.classList.remove("is-in");
+        void panel.offsetWidth;
+        requestAnimationFrame(() => panel.classList.add("is-in"));
+      };
+      const applySort = (panel) => {
+        const ol = panel.querySelector(".tr-rows");
+        const rows = [...ol.children];
+        rows.sort((a, b) => {
+          if (a.classList.contains("is-total")) return 1;
+          if (b.classList.contains("is-total")) return -1;
+          return sorted ? b.dataset.value - a.dataset.value : a.dataset.order - b.dataset.order;
+        });
+        rows.forEach((r) => ol.appendChild(r));
+      };
+      tabs.forEach((t) => t.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+        panels.forEach((p) => {
+          const on = p.dataset.panelId === t.dataset.panel;
+          p.hidden = !on;
+          if (on) { applySort(p); animate(p); }
+        });
+      }));
+      sortBtn.addEventListener("click", () => {
+        sorted = !sorted;
+        sortBtn.textContent = sorted ? "Sort: highest first" : "Sort: paper order";
+        panels.filter((p) => !p.hidden).forEach((p) => { applySort(p); animate(p); });
+      });
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) { animate(panels.find((p) => !p.hidden)); obs.disconnect(); }
+        }), { threshold: 0.3 });
+        obs.observe(root);
+      } else {
+        root.classList.remove("is-pre");
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,195 @@
+---
+/*
+ * Animated hero visual: the transition flow of the taught unscrewing process.
+ * Steps and completion events are those of Fig. 4B of the paper; the timing
+ * along the axis is illustrative (schematic, not measured data). Weights are
+ * built from logistic transitions so that they sum to one at every instant,
+ * as in the paper's transition flow.
+ */
+const steps = [
+  { name: "Go to pose", event: "Pose reached", color: "#0b72b5" },
+  { name: "Establish contact", event: "Contact", color: "#0e9e73" },
+  { name: "Search screw head", event: "Screw head found", color: "#e3a008" },
+  { name: "Unscrew", event: "Screw loose", color: "#d9640f" },
+  { name: "Retract", event: "Released", color: "#cc79a7" },
+];
+// Illustrative event times (normalized progress). A detector fires when the
+// taught success event is felt; from that instant the current BO starts to
+// hand over, so each handover is centred slightly after its event.
+const events = [0.17, 0.37, 0.58, 0.79];
+const tau = 0.018;
+const lead = 3.2 * tau;
+const bounds = events.map((e) => e + lead); // handover centres
+const W = 560, H = 200, padX = 14, top = 34, bottom = 30;
+const sig = (z: number) => 1 / (1 + Math.exp(-z));
+const weights = (x: number) => {
+  const s = bounds.map((b) => sig((x - b) / tau));
+  return steps.map((_, k) =>
+    k === 0 ? 1 - s[0] : k === steps.length - 1 ? s[k - 1] : s[k - 1] - s[k],
+  );
+};
+const N = 240;
+const xs = Array.from({ length: N + 1 }, (_, i) => i / N);
+const px = (x: number) => padX + x * (W - 2 * padX);
+const py = (w: number) => top + (1 - w) * (H - top - bottom);
+const paths = steps.map((_, k) => {
+  const pts = xs.map((x) => `${px(x).toFixed(1)},${py(weights(x)[k]).toFixed(1)}`);
+  return {
+    line: `M${pts.join(" L")}`,
+    area: `M${px(0)},${py(0)} L${pts.join(" L")} L${px(1)},${py(0)} Z`,
+  };
+});
+---
+
+<figure class="tr-flow not-prose" data-tr-flow data-bounds={JSON.stringify(bounds)} data-events={JSON.stringify(events)}>
+  <div class="tr-flow__expert">
+    <p class="tr-flow__who"><svg viewBox="0 0 12 14" aria-hidden="true"><circle cx="6" cy="4" r="3.4" /><path d="M0,14 C0,8.5 12,8.5 12,14 Z" /></svg><b>The expert teaches it all</b><span>once, on one specimen</span></p>
+    <ol class="tr-flow__taught">
+      <li><span class="k">1</span><b>The process graph</b><span>which basic operations, in which order</span></li>
+      <li><span class="k">2</span><b>Each basic operation</b><span>a few guided demonstrations</span></li>
+      <li><span class="k">3</span><b>The sense of success</b><span>the felt event that ends each step</span></li>
+    </ol>
+  </div>
+  <p class="tr-flow__then">↓ the robot runs it alone on new specimens, with no retraining</p>
+
+  <div class="tr-flow__head">
+    <span class="tr-flow__title">Unscrewing, run by the robot</span>
+    <span class="tr-flow__ctrl">
+      <span class="tr-flow__hint" data-hint>Plays by itself · click a step to jump</span>
+      <button type="button" class="tr-flow__play" data-play aria-label="Pause animation"><span data-play-icon>❚❚</span><span data-play-txt>Pause</span></button>
+    </span>
+  </div>
+
+  <p class="tr-flow__rowlbl"><span class="k">1</span>Process graph from the expert</p>
+  <ol class="tr-flow__steps">
+    {steps.map((s, k) => (
+      <li style={`--c:${s.color}`}>
+        <button type="button" data-step={k} title={`Jump to ${s.name}`}><span class="n">{k + 1}</span>{s.name}</button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="tr-flow__legend">
+    <span class="tr-flow__legend-who"><svg viewBox="0 0 12 14" aria-hidden="true"><circle cx="6" cy="4" r="3.4" /><path d="M0,14 C0,8.5 12,8.5 12,14 Z" /></svg><span class="k">3</span><b>taught</b> = success the expert felt, stored as a detector</span>
+    <span class="tr-flow__legend-w"><span class="k">2</span>curves: which taught operation is in charge</span>
+  </div>
+  <svg viewBox={`0 0 ${W} ${H}`} class="tr-flow__svg" data-scrub role="img"
+       aria-label="Which basic operation is in charge over time. Authority hands over at each expert-taught felt event: pose reached, contact, screw head found, screw loose.">
+    <defs>
+      {steps.map((s, k) => (
+        <linearGradient id={`trg${k}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color={s.color} stop-opacity="0.32" />
+          <stop offset="100%" stop-color={s.color} stop-opacity="0.02" />
+        </linearGradient>
+      ))}
+    </defs>
+    <line x1={px(0)} x2={px(1)} y1={py(0)} y2={py(0)} class="axis" />
+    {events.map((e, i) => {
+      const k = i, wy = py(weights(e)[k]);
+      return (
+        <g class="evt" data-evt={i}>
+          <line x1={px(e)} x2={px(e)} y1="22" y2={py(0)} />
+          <g class="evt__pill" transform={`translate(${px(e)},13)`}>
+            <rect x="-25" y="-9" width="50" height="18" rx="9" />
+            <g transform="translate(-19,-6)">
+              <circle cx="4" cy="3" r="2.6" /><path d="M0,11 C0,6.5 8,6.5 8,11 Z" />
+            </g>
+            <text x="5" y="3.6" text-anchor="middle">taught</text>
+          </g>
+          <circle class="evt__dot" cx={px(e)} cy={wy} r="5" fill={steps[i].color} />
+          <text x={px(e)} y={H - 10} text-anchor="middle">{steps[i].event}</text>
+        </g>
+      );
+    })}
+    {paths.map((p, k) => (
+      <g>
+        <path d={p.area} fill={`url(#trg${k})`} />
+        <path d={p.line} fill="none" stroke={steps[k].color} stroke-width="2.6" stroke-linejoin="round" />
+      </g>
+    ))}
+    <g class="head" data-head>
+      <line x1="0" x2="0" y1={top - 6} y2={py(0)} />
+      <circle cx="0" cy={top - 6} r="4" />
+    </g>
+  </svg>
+
+  <div class="tr-flow__foot">
+    <span class="tr-flow__felt" data-felt>Dashed lines: success events the expert taught</span>
+  </div>
+
+  <div class="tr-flow__why">
+    <p class="tr-flow__why-h">Result: success with high quality</p>
+    <div class="tr-flow__bar"><span class="lab">Taught by the expert</span><span class="track"><i style="width:92%" class="ours"></i></span><b class="ours">92%</b></div>
+    <div class="tr-flow__bar"><span class="lab">Position thresholds instead</span><span class="track"><i style="left:0;width:40%" class="base"></i></span><b>0–40%</b></div>
+    <p class="tr-flow__why-n">Scored at factory acceptance (level V): every unit complete and within tolerance, ended by the robot itself with no intervention, retry or reset. Ours: 125 trials, 16 specimens, six processes. Thresholds: plugging, insertion, screwing.</p>
+  </div>
+  <figcaption>Steps and events from Fig. 4B (unscrewing); timing schematic.</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-tr-flow]").forEach((fig) => {
+      const svg = fig.querySelector(".tr-flow__svg");
+      const head = fig.querySelector("[data-head]");
+      const steps = [...fig.querySelectorAll("[data-step]")];
+      const evts = [...fig.querySelectorAll("[data-evt]")];
+      const felt = fig.querySelector("[data-felt]");
+      const playBtn = fig.querySelector("[data-play]");
+      const hint = fig.querySelector("[data-hint]");
+      const bounds = JSON.parse(fig.dataset.bounds);
+      const events = JSON.parse(fig.dataset.events);
+      const vb = svg.viewBox.baseVal, padX = 14;
+      const X = (x) => padX + x * (vb.width - 2 * padX);
+      const names = ["Pose reached", "Contact", "Screw head found", "Screw loose"];
+      const stepNames = steps.map((s) => s.textContent.replace(/^\d/, ""));
+      const set = (x) => {
+        head.setAttribute("transform", `translate(${X(x)},0)`);
+        const k = bounds.filter((b) => x >= b).length;
+        steps.forEach((s, i) => { s.classList.toggle("is-on", i === k); s.classList.toggle("is-done", i < k); s.parentElement.classList.toggle("is-on", i === k); s.parentElement.classList.toggle("is-done", i < k); });
+        evts.forEach((e, i) => e.classList.toggle("is-hit", x >= events[i]));
+        const recent = events.findIndex((b) => x >= b && x < b + 0.1);
+        felt.textContent = recent >= 0
+          ? `Detector fires: “${names[recent]}”, as the expert taught → handing over to ${stepNames[recent + 1]}`
+          : `${stepNames[k]} in charge, waiting for the taught success event`;
+        felt.classList.toggle("is-hit", recent >= 0);
+      };
+      const dur = 9000, hold = 1400;
+      let x = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, last = performance.now();
+      const setPlaying = (p) => {
+        playing = p;
+        playBtn.querySelector("[data-play-icon]").textContent = p ? "❚❚" : "▶";
+        playBtn.querySelector("[data-play-txt]").textContent = p ? "Pause" : "Play";
+        playBtn.setAttribute("aria-label", p ? "Pause animation" : "Play animation");
+        hint.textContent = p ? "Plays by itself · click a step to jump" : "Paused · click a step or drag on the chart";
+        last = performance.now();
+      };
+      playBtn.addEventListener("click", () => { if (!playing && x >= 1) x = 0; setPlaying(!playing); });
+      steps.forEach((s, i) => s.addEventListener("click", () => {
+        const a = i === 0 ? 0 : bounds[i - 1], b = i === steps.length - 1 ? 1 : bounds[i];
+        x = i === 0 ? 0.08 : a + 0.02; set(x); setPlaying(false);
+      }));
+      const scrub = (e) => {
+        const r = svg.getBoundingClientRect();
+        const sx = (e.clientX - r.left) / r.width * vb.width;
+        x = Math.min(1, Math.max(0, (sx - padX) / (vb.width - 2 * padX))); set(x);
+      };
+      let drag = false;
+      svg.addEventListener("pointerdown", (e) => { drag = true; setPlaying(false); scrub(e); svg.setPointerCapture(e.pointerId); });
+      svg.addEventListener("pointermove", (e) => { if (drag) scrub(e); });
+      svg.addEventListener("pointerup", () => { drag = false; });
+      let holdT = 0;
+      const loop = (t) => {
+        const dt = t - last; last = t;
+        if (playing) {
+          if (x >= 1) { holdT += dt; if (holdT > hold) { x = 0; holdT = 0; } }
+          else x = Math.min(1, x + dt / dur);
+          set(x);
+        }
+        requestAnimationFrame(loop);
+      };
+      set(playing ? 0 : 1);
+      if (!playing) { x = 1; setPlaying(false); }
+      requestAnimationFrame(loop);
+    });
+  })();
+</script>

@@ -1,0 +1,639 @@
+---
+# Browser tab + link-preview title.
+title: "The Teachable Robot: Tactile process memory and structure transfer expertise via a sense of success"
+
+# The custom theme (src/styles/teachable.css) is designed for a light background.
+theme: light
+
+favicon: favicon.svg
+
+description: "Storing craft expertise in robots: an expert teaches a robot what success feels like. One model per process, with no retraining between specimens, succeeded in 92% of 125 trials on 16 specimens of six contact-rich processes under a factory-level success criterion."
+
+# Must live in /public/ (served at BASE_URL + thumbnail). Copy of Figure 1.
+thumbnail: thumbnail.png
+---
+
+import Video from "./components/Video.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import Figure from "./components/Figure.astro";
+import Picture from "./components/Picture.astro";
+import TwoColumns from "./components/TwoColumns.astro";
+import Wide from "./components/Wide.astro";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/starwind/tabs";
+
+import SiteNav from "./components/tr/SiteNav.astro";
+import Hero from "./components/tr/Hero.astro";
+import FlowHero from "./components/tr/FlowHero.astro";
+import heroFigure from "./assets/hero-figure.jpg";
+import StatBand from "./components/tr/StatBand.astro";
+import Section from "./components/tr/Section.astro";
+import SuccessChart from "./components/tr/SuccessChart.astro";
+import VideoGallery from "./components/tr/VideoGallery.astro";
+import DotMatrix from "./components/tr/DotMatrix.astro";
+
+{/* ---- Figures extracted from the paper's LaTeX source (PDF -> PNG @ 300 dpi) ---- */}
+import teaser from "./assets/teaser.png";                         // Fig. 2  fig_essence.pdf
+import successDefinition from "./assets/success-definition.png";  // Fig. 3  fig_success_definition.pdf
+import TeachFigure from "./components/tr/TeachFigure.astro";                     // Fig. 4  fig_teachable_robot.pdf
+import benchmarkSpecimens from "./assets/benchmark-specimens.png";// Fig. 5  fig_benchmark_specimens.pdf
+import resultsSummary from "./assets/results-summary.png";        // Fig. 6  fig_summary.pdf
+import transitionPose from "./assets/transition-pose.png";        // Fig. 7  fig_transition_pose.pdf
+import architecture from "./assets/architecture.png";             // Fig. 8  fig_method.pdf
+
+{/* ---- Videos: NOT in the paper source. Add the files to src/assets/, then uncomment. ----
+import teaserVideo from "./assets/teaser.mp4";
+import expPlugging from "./assets/exp-plugging.mp4";
+import expInsertion from "./assets/exp-insertion.mp4";
+import expScrewing from "./assets/exp-screwing.mp4";
+import expUnscrewing from "./assets/exp-unscrewing.mp4";
+import expInjection from "./assets/exp-injection.mp4";
+import expWiping from "./assets/exp-wiping.mp4";
+*/}
+
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+<SiteNav
+  brand="The Teachable Robot"
+  items={[
+    { label: "Results", href: "#results" },
+    { label: "Videos", href: "#videos" },
+    { label: "Problem", href: "#problem" },
+    { label: "How it works", href: "#method" },
+    { label: "Comparison", href: "#comparison" },
+    { label: "Cost", href: "#cost" },
+    { label: "Code", href: "#code" },
+    { label: "Data", href: "#dataset" },
+    { label: "Cite", href: "#cite" },
+  ]}
+  cta={{ label: "Paper", href: `${base}paper.pdf` }}
+/>
+
+<Hero
+  eyebrow="Storing craft expertise in robots"
+  accent="Teach a robot"
+  rest="what success feels like."
+  lede="Skilled workers carry decades of craft in their hands: they feel when contact is made, a feature found, a part seated. As they retire, that expertise risks being lost. The Teachable Robot keeps it: an expert guides the robot through a process on one specimen and marks that felt success. The robot stores it as tactile process memory and runs new specimens of the process without retraining."
+  paperTitle="The Teachable Robot: Tactile process memory and structure transfer expertise via a sense of success"
+  authors={[
+    { name: "Kübra Karacan", affil: "1,2,3" },
+    { name: "Lingyun Chen", affil: "1,2,3" },
+    { name: "Sami Haddadin", affil: "3", note: "*" },
+  ]}
+  affiliations={[
+    "MIRMI, Technical University of Munich (TUM)",
+    "Chair of Robotics and Systems Intelligence, TUM",
+    "Mohamed Bin Zayed University of Artificial Intelligence (MBZUAI)",
+  ]}
+  footnote="* Corresponding author · [VENUE, YEAR]"
+  links={[
+    { name: "Paper", url: `${base}paper.pdf`, icon: "ri:file-pdf-2-line" },
+    { name: "arXiv", url: "#TODO", icon: "academicons:arxiv" },
+    { name: "Code", url: "#code", icon: "ri:github-line" },
+    { name: "Video", url: "#videos", icon: "ri:video-line" },
+    { name: "Dataset", url: "#dataset", icon: "ri:database-2-line" },
+  ]}
+>
+  <FlowHero slot="media" />
+  <figure slot="band" class="tr-hero__band">
+    <img src={heroFigure.src} width={heroFigure.width} height={heroFigure.height} alt="Left to right: a teachable robot with its capabilities (go to pose, establish contact, find, critical phase, retract); a human expert guides it at a car door and gives it the sense of success; the expert robot then runs a continuous, high-quality process." loading="eager" decoding="async" />
+    <figcaption><b>How can a robot acquire the expertise of a human craftsman?</b> Through kinesthetic teaching, the human expert physically guides the robot through a task, allowing it to experience the intricate interplay of motion, force and contact. Tactile process memory and structure enable the robot to develop a sense of success, transforming an inexperienced learner into a skilled practitioner.</figcaption>
+  </figure>
+</Hero>
+
+<StatBand
+  id="results"
+  lead="Across six contact-rich processes and 16 specimens, one model per process, taught once, succeeded at the factory level: the robot ends the complete process itself, within tolerance, with no intervention, retry, or reset."
+  stats={[
+    { value: "92", suffix: "%", count: true, tone: "ours", label: "Factory-level success", detail: "115 of 125 trials on 16 specimens of six processes (95% Wilson interval 86–96%)." },
+    { value: "0/60", tone: "vla", label: "Plugs seated by frontier VLAs", detail: "π0, π0.5 and SmolVLA, each fine-tuned, under the strict criterion." },
+    { value: "7.4", suffix: " min", tone: "ink", label: "Teaching per basic operation", detail: "Robot recordings on average; a new specimen of a known process needs none." },
+    { value: "10⁵–10⁶×", tone: "ink", label: "Less training work", detail: "Tactile memory of one basic operation vs. fine-tuning a VLA to one object." },
+  ]}
+/>
+
+<Section
+  kicker="Results"
+  title="92% on new specimens, with nothing retrained."
+  lede="Each row slides from its baseline to the Teachable Robot. Replacing tactile process memory with position thresholds cut success to 0–40% per process; three fine-tuned frontier VLAs seated no plug."
+/>
+
+<SuccessChart />
+
+<Section
+  id="videos"
+  kicker="Videos"
+  title="Watch it run."
+  lede="From the expert's hands to the robot: teaching, the comparison with sequential switching and with a frontier VLA, and every process family on the robot."
+/>
+
+<VideoGallery />
+
+### Result details
+
+<div class="tr-details">
+<Tabs defaultValue="table">
+  <TabsList>
+    <TabsTrigger value="table">Per process</TabsTrigger>
+    <TabsTrigger value="specimens">Specimens & failures</TabsTrigger>
+    <TabsTrigger value="summary">Overview figure</TabsTrigger>
+    <TabsTrigger value="detector">Detector ablation</TabsTrigger>
+    <TabsTrigger value="pose">Poses</TabsTrigger>
+  </TabsList>
+  <TabsContent value="table">
+
+| Process | Specimens | Success (level V) | Rate | Mean completion time | Throughput (pieces/min) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Injection | muscle, vein | 20/20 | **100%** | 8.91 s | 6.73 |
+| Wiping | planar, curved, inclined, disturbed | 5/5 | **100%** | — | 1.64 m toolpath/min |
+| Screwing | hex 6.12, hex 6.20, wood TX10.12 | 29/30 | 97% | **6.51 s** | **8.91** |
+| Insertion | short peg, thin peg | 19/20 | 95% | 38.59 s | 1.48 |
+| Plugging | USB-A, Ethernet (RJ45) | 18/20 | 90% | 45.61 s | 1.18 |
+| Unscrewing | hex 6.12, hex 6.20, wood TX10.12 | 24/30 | 80% | 9.03 s | 5.32 |
+| **All** | **16 specimens** | **115/125** | **92%** | | |
+
+Completion time runs from approach to the robot's own completion detection, without retraction. Most of it is tactile search: finding the hole, socket, or screw head uses no camera. Counting only the critical phase, the same successes correspond to 17.4 screws and 10.3 plugs per minute. No specimen fell below 8 of 10; unscrewing failed twice on each of its three specimens, pointing to a limitation of its process model.
+
+  </TabsContent>
+  <TabsContent value="specimens">
+    <Figure>
+      <Picture slot="figure" src={benchmarkSpecimens} alt="The 16 benchmark specimens grouped by process with dimensions and tolerances, the five teaching specimens, the tools used, and the ten failed trials with their physical cause." />
+      <Fragment slot="caption">**Benchmark specimens, teaching specimens, tools, and failed trials.** (A) The 16 benchmark specimens grouped by process, with the five teaching specimens (one per process) shown separately. (B) Tools: gripper, push-to-trigger electric screwdriver, syringe, and wiping pad. (C) The ten failed trials by process and specimen, with their physical cause.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="summary">
+    <Figure>
+      <Picture slot="figure" src={resultsSummary} alt="Comparison of decision and execution in VLA, programmed cells and the Teachable Robot; factory-level success per process and specimen; principal-component projection of trials grouped by process; training robot time versus specimens covered; and throughput." />
+      <Fragment slot="caption">**One model per process: reliability, structure, data cost, and output.** (A) Who decides, who executes, and what a new object costs. (B) Factory-level success per process (filled) and per specimen (open) over 125 trials. (C) Principal-component projection of the critical-phase descriptor: trials group by process (PERMANOVA $R^2=0.94$, $P=0.001$). (D) Training robot time versus specimens covered without retraining. (E) Successful pieces per minute of execution time.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="detector">
+
+In an offline comparison on teaching recordings (same model size and training budget, a fifth of executions held out), the windowed history pays off where completion builds up over time:
+
+| Plugging completion detector | Trigger delay vs. annotation | False first triggers / min | Sample $F_1$ |
+| :--- | :---: | :---: | :---: |
+| Instantaneous MLP | 371 ms | 5.7 | 0.74 |
+| **Windowed BiLSTM (tactile memory)** | **74 ms** | **2.5** | 0.68 |
+
+For a sharp event such as contact, a calibrated force threshold was enough; on find socket all models were weak at this budget.
+
+  </TabsContent>
+  <TabsContent value="pose">
+    <Figure>
+      <Picture slot="figure" src={transitionPose} alt="Position and orientation deviations of the robot at the three phase transitions of the 125 benchmark trials, per process and specimen." />
+      <Fragment slot="caption">**Observed transition pose variability.** Position (A–C) and orientation (D–F) of the robot at the three phase transitions of the 125 benchmark trials, as deviations from the mean pose of each process–specimen group. Dots: successful trials; crosses: failed trials. The deviations were observed, not prescribed.</Fragment>
+    </Figure>
+  </TabsContent>
+</Tabs>
+</div>
+
+<div class="tr-abstract">
+<HighlightedSection>
+
+## Abstract
+
+Industrial societies risk losing the physical expertise of their skilled workers as they retire. Robots could keep this expertise alive and teach skills to humans like books are sources of knowledge, but how an expert can store a physical process in a machine remains an open problem. Most robot learning systems tie contact-rich behavior to one policy or task instance, so a new instance calls for more data or fine-tuning. They also leave out the expert's craft accumulated over decades: the felt sense that contact is made, a feature found, or a part seated. No current system lets an expert deploy this sense into a robot. We propose that reusable physical expertise needs an explicit representation of the process, namely its interaction regimes, the transitions between them, and the tactile history that times each transition. The _Teachable Robot_ realizes this idea. Its basic operations let it move, make contact, search, and act. The expert guides it through a process on one teaching specimen, in a small set of recorded demonstrations per basic operation, and marks what success feels like. The robot keeps this felt success as the tactile event that ends each basic operation. A planner sets the process structure. A deterministic execution layer runs the basic operations and passes from one to the next when the tactile process memory recognizes completion. A new instance of a known process therefore needs no retraining. We define success as unit acceptance in production: the complete process, within tolerance, ended by the robot itself without intervention, retry, or reset. Under this definition, one model per process, a fixed process graph with one completion detector per event, succeeded in **92% of 125 trials on 16 specimens of six contact-rich processes**. Teaching took **7.4 min of robot recordings per basic operation** on average. Three fine-tuned frontier vision-language-action models, scored against the same criterion, seated no plug in 60 trials. Engineered interaction capabilities thus become reusable across the tested specimens when their progression is governed by taught physical completion evidence. Teaching a robot what success feels like closes the loop between the expert and the deployed robot.
+
+</HighlightedSection>
+</div>
+
+<Section
+  id="problem"
+  kicker="The problem"
+  title="Expertise lives in the transitions."
+  lede="Much of contact-rich expertise lies in the moment one basic operation physically ends and the next may begin. End-to-end VLAs hide that transition in the training distribution; state machines make it explicit but abrupt, switching at thresholds set for one object. The Teachable Robot keeps it explicit and continuous."
+/>
+
+{/* Once a teaser video exists, add it here:
+<Wide>
+  <Video src={teaserVideo} />
+</Wide>
+*/}
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={teaser} alt="Four-panel overview comparing human manipulation, VLA policies, sequential state machines and tactile process memory; the tactile flow law; the plugging process memory heat map; and success rate, completion time and training-work comparisons." />
+    <Fragment slot="caption">**Physical expertise as tactile process memory.** (A) Human manipulation, end-to-end VLA policies, sequential state machines, and the Teachable Robot differ in how they pass from one basic operation (BO) to the next. (B) The tactile interaction $\bm{y}(t)$, the process structure $G_p$, and the process memory $\mathcal{M}_p$ set the transition-flow weights $\bm{w}(t)$, one per BO, with $\sum_k w_{k,t}=1$. (C) The process memory of plugging over normalized progress; the closest pair among the six process memories correlates at only $r=0.32$. (D) Success rate and completion time for a human, sequential switching, tactile process memory (ours), $\pi_0$ and $\pi_{0.5}$ (reproduced), and $\pi_{0.6}$ (published). (E) Training work of a per-object LoRA fine-tuned VLA versus the tactile memory of one basic operation.</Fragment>
+  </Figure>
+</Wide>
+
+<div class="tr-callout">
+
+Reported success depends on how success is defined. At **level V**, used here, the robot ends the complete process itself and every unit must lie within tolerance, as unit acceptance in production requires. Operator-labelled episodes (levels I–II) or time-limited trials (levels III–IV) would stop a real production line.
+
+</div>
+
+### What makes a robot teachable
+
+Our earlier study showed that learned completion detection can replace hand-tuned switching thresholds in a process whose basic operations and order are given. Here the expert teaches both the process structure and its completion events, the taught completion knowledge is reused unchanged on untaught specimens under a factory-level definition of success, and the recorded interaction histories group by process rather than by specimen.
+
+- **Teachability** is the acquisition of process structure and physical completion knowledge by a robot that is already equipped with the required motion and force capabilities: a tactile robot that knows how to move, make contact, search, and act. Through demonstrations and annotations of the recorded interaction, the expert identifies the events that mark successful progression between basic operations.
+- **Transferability** is the ability to reuse this taught knowledge on previously untaught specimens without retraining.
+- **Central hypothesis.** The completion events of a process form a symbolic structure that stays the same across its specimens. This structure is a finite automaton: its states are the basic operations, and each completion event moves the process from one state to the next. The continuous interaction between two events varies with object geometry, trajectory, force magnitude, and duration, but each completion event retains a recognizable signature in the interaction history.
+- **How it is tested.** The learned completion detectors and basic-operation parameters stay fixed across specimens, and the recorded interaction histories are examined for how they are organized.
+
+
+<DotMatrix
+  id="representations"
+  groups={[{ label: "What it represents", cols: [
+    { key: "phys", label: "Physical interaction" },
+    { key: "evo", label: "Process evolution" },
+    { key: "fut", label: "Future interaction" },
+  ]}]}
+  textCol="How it is obtained"
+  rows={[
+    { label: "Tactile process memory and structure", note: "This work: how does physical interaction evolve?", ours: true, cells: { phys: "y", evo: "y", fut: "y" }, text: "Taught once; the expert marks completion events, learned per basic operation, reused across specimens" },
+    { label: "Trajectory", note: "Where should the robot move?", cells: { phys: "n", evo: "n", fut: "n" }, text: "Demonstrated or planned path" },
+    { label: "Controller", note: "How should force and motion be regulated?", cells: { phys: "y", evo: "p", fut: "n" }, text: "Tuned by an engineer" },
+    { label: "Policy / latent-state learning", note: "What action or latent state should be predicted?", cells: { phys: "p", evo: "p", fut: "p" }, text: "Learned from demonstration data; fine-tuned per object" },
+    { label: "Manipulation taxonomy", note: "Which physical process is being performed?", cells: { phys: "p", evo: "p", fut: "n" }, text: "Specified by an expert; parameters learned per object" },
+  ]}
+  legend={[
+    { sym: "y", label: "primary explicit representation" },
+    { sym: "p", label: "available implicitly or in some formulations" },
+    { sym: "n", label: "not the represented quantity" },
+  ]}
+  caption="Tactile process memory and structure complement existing representations of robotic manipulation: they represent how the physical interaction evolves over time, so executions on different geometry can be compared through their interaction histories."
+/>
+
+<div id="method"></div>
+
+## Key contributions
+
+- **A formulation of contact-rich expertise as five elements:** basic operations defined by physical constraint and executed through one force–impedance interface, an explicit process graph, a tactile process memory taught by an expert, a continuous transition flow between basic operations, and deterministic reuse on new specimens without retraining.
+- **A factory-level evaluation** (level V: the robot ends the complete process itself, within tolerance, with no intervention, retry, or reset) on six contact-rich processes (plugging, insertion, screwing, unscrewing, wiping, and needle injection) and 16 specimens, with one model per process.
+- **What reuse costs and delivers:** 115 of 125 trials succeeded, at 1.18 to 8.91 successful pieces per minute depending on the process, taught from 7.4 min of robot recordings per basic operation on average.
+
+**What is new.** Task-frame basic operations, process models as state sequences, tactile cues of regime changes, the separation of structure from execution, and, in our own earlier work, tactile memory for continuous blending within one process are all known. This work combines all five and shows that the combination makes the taught completion evidence reusable across specimens under a factory-level criterion.
+
+## Method
+
+**The key idea.** An expert does not hand over a trajectory, a model, or a dataset. They hand over the _sequence_ of basic operations and the _felt event that ends each one_. The robot stores that felt success as a completion detector, and a deterministic controller uses it to decide when authority passes from one basic operation to the next.
+
+<Wide>
+  <TeachFigure>
+    **What a person teaches the robot once.** (A) An expert guides the robot through unscrewing a hex screw while the robot measures the interaction $\bm{s}_t$. (B) The demonstration divides into five steps that form the process graph $G_p$; the interaction channels mark the physical event that ends each step. (C) A robot capability plus the success the expert feels forms a basic operation $B_i$. (D) At run time, tactile process memory turns $\bm{s}_t$ into boundary evidence $\beta_{ij,t}$, the transition flow turns it into authority weights $\bm{w}_t$, and the controller moves the robot. (E) The same model loosens hex and wood screws, although their force histories differ.
+  </TeachFigure>
+</Wide>
+
+The construction has six stages. Stages 1 and 3 are fixed once for the robot; Stages 2 and 4 belong to each basic operation and travel with it into every process that uses it; only the process graph $G_p$ is defined per process.
+
+1. **Measure the interaction.** Every process records the same 36-channel interaction stream at 1 kHz: pose, twist, contact wrench and joint torques, together with power and energy. Process quality metrics (PQMs), such as whether a plug is fully seated, are hard to write as functions of what a robot can measure; an expert does not state them as equations either, but recognizes by feel when an operation has succeeded. The expert's sense of success therefore measures the PQM, and the robot's own signals serve as its surrogate. Search and completion need no camera (all processes except wiping use only proprioceptive and force–torque sensing).
+2. **Define reusable basic operations.** A BO is defined by the physical constraint it acts under, not by the object. _Establish contact_ is the same BO on every object. The process graph fixes the _order_ of BOs, never their timing.
+3. **One execution interface.** Every BO sends a pose reference, stiffness, and desired wrench to a single unified force–impedance controller, so neighbouring BOs can be blended without breaking contact. An energy tank keeps the interaction port passive under the stated assumptions.
+4. **Teach each BO to recognize its own completion.** The expert marks the moment of success on the recordings (e.g. a force spike when contact is made, or a moment spike and kinetic-energy drop when a screw stops turning). A BiLSTM reads the last $L=500$ samples and outputs completion evidence.
+5. **Execute as a continuous flow.** Once completion is confirmed, authority moves smoothly from the outgoing to the incoming BO, with weights that always sum to one.
+6. **Abstract into process structure.** Each recorded execution is mapped to a descriptor of its interaction history, used offline to test whether histories group by process.
+
+
+<Wide>
+<DotMatrix
+  id="composition"
+  groups={[
+    { label: "Approach", cols: [
+      { key: "go", label: "Go to pose" }, { key: "contact", label: "Establish contact" } ] },
+    { label: "Search", cols: [
+      { key: "socket", label: "Find socket" }, { key: "hole", label: "Find hole" }, { key: "fscrew", label: "Find screw" },
+      { key: "target", label: "Localize target" }, { key: "contour", label: "Follow contour" } ] },
+    { label: "Critical phase", cols: [
+      { key: "plug", label: "Plug" }, { key: "insert", label: "Insert" }, { key: "screw", label: "Screw" },
+      { key: "unscrew", label: "Unscrew" }, { key: "inject", label: "Inject" }, { key: "path", label: "Follow path" } ] },
+    { label: "Exit", cols: [ { key: "retract", label: "Retract" } ] },
+  ]}
+  textCol="Specimens · success"
+  rows={[
+    { label: "Plugging", cells: { go: "y", contact: "y", socket: "y", plug: "y", retract: "y" }, text: "2 · 18/20" },
+    { label: "Insertion", cells: { go: "y", contact: "y", hole: "y", insert: "y", retract: "y" }, text: "2 · 19/20" },
+    { label: "Screwing", cells: { go: "y", contact: "y", fscrew: "y", screw: "y", retract: "y" }, text: "3 · 29/30" },
+    { label: "Unscrewing", cells: { go: "y", contact: "y", fscrew: "y", unscrew: "y", retract: "y" }, text: "3 · 24/30" },
+    { label: "Injection", cells: { go: "y", contact: "y", target: "y", inject: "y", retract: "y" }, text: "2 · 20/20" },
+    { label: "Wiping", note: "contour and path alternate; ends at planner completion", cells: { go: "y", contact: "y", contour: "y", path: "y" }, text: "4 · 5/5" },
+  ]}
+  footer={{ label: "Processes that use it", values: { go: "6", contact: "6", retract: "5", socket: "1", hole: "1", fscrew: "2", target: "1", contour: "1", plug: "1", insert: "1", screw: "1", unscrew: "1", inject: "1", path: "1" } }}
+  legend={[{ sym: "y", label: "basic operation in the process graph" }]}
+  caption="Process graph composition. Each basic operation is taught once and reused wherever it appears; success is factory-level (level V) on 125 trials."
+/>
+</Wide>
+
+### The tactile flow law
+
+<div class="tr-details">
+<Tabs defaultValue="law">
+  <TabsList>
+    <TabsTrigger value="law">Flow law</TabsTrigger>
+    <TabsTrigger value="memory">Tactile process memory</TabsTrigger>
+    <TabsTrigger value="flow">Continuous transition flow</TabsTrigger>
+  </TabsList>
+  <TabsContent value="law">
+
+The measured interaction, the process graph, and the process memory jointly set one command-authority weight per basic operation:
+
+$$
+\bm{w}(t) = \Sigma\big(\bm{y}(t);\, G_p,\, \mathcal{M}_p\big), \qquad \sum_k w_{k,t} = 1 .
+$$
+
+  </TabsContent>
+  <TabsContent value="memory">
+
+For the active BO $B_i$, an encoder $\Phi_i$ (a bidirectional LSTM) reads the window of the $L$ most recent interaction samples, and an edge-specific readout turns it into completion evidence for each admissible transition $(B_i, B_j)$:
+
+$$
+\bm{h}_{i,t} = \Phi_i\big(\bm{s}_{t-L+1:t}\big), \qquad
+\beta_{ij,t} = \sigma\big(\bm{\theta}^{\mathrm{ro}}_{ij}\,\bm{h}_{i,t} + b_{ij}\big).
+$$
+
+The evidence is smoothed by a moving average $\bar{\beta}_{ij,t}$ over the last $N_{ij}$ evaluations, and a transition is confirmed once $\bar{\beta}_{ij,t} \geq \delta_{ij}$. A later drop in evidence does not undo the confirmation.
+
+  </TabsContent>
+  <TabsContent value="flow">
+
+The handover from $B_i$ to $B_j$ follows a logistic schedule over a fixed interval $T_{ij} \in \{0.1, 1.0\}$ s, with $u_{ij}(t)\in[0,1]$ the normalized transition time and steepness $\ell = 12$:
+
+$$
+\alpha_{ij}(t) = \sigma\!\left(\ell\left[u_{ij}(t) - \tfrac{1}{2}\right]\right), \qquad
+w_{i,t} = 1 - \alpha_{ij}(t), \quad w_{j,t} = \alpha_{ij}(t).
+$$
+
+Because every BO uses the same force–impedance law and Jacobian, the blended command is the image of a single transition-flow wrench:
+
+$$
+\bm{f}_{\mathrm{tf}} = \sum_{k=1}^{N_p} w_{k,t}\,\bm{f}_{\mathrm{ctrl},k}, \qquad
+\bm{\tau}_{\mathrm{robot}} = \bm{J}^{\mathrm{T}}\big(\bm{f}_{\mathrm{tf}} + \bm{f}_{\mathrm{g}}\big) + \bm{\tau}_{\mathrm{null}} .
+$$
+
+  </TabsContent>
+</Tabs>
+</div>
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={architecture} alt="Construction of the Teachable Robot: building the tactile process structure from an annotated demonstration, the continuous transition flow driven by boundary evidence through the unified force-impedance controller, and mapping executions into a principal-component process region." />
+    <Fragment slot="caption">**Construction of the Teachable Robot.** Orange outlines mark the contributions. (A) The demonstration $Q^{\mathrm{demo}}$ is annotated with event times, yielding the process graph $G_p$ and the BO set $\mathcal{B}_p$; the graph fixes which orderings are admissible, not when transitions happen. (B) Tactile process memory converts recent interaction into boundary evidence $\beta_{ij,t}$; once its moving average exceeds $\delta_{ij}$, the authority weights $\bm{w}_t$ pass from the current BO to the next. All BOs act through the unified force–impedance controller (UFIC). (C) Each execution maps into the region $\mathcal{R}_p$ of its process in principal-component space.</Fragment>
+  </Figure>
+</Wide>
+
+<Section
+  id="comparison"
+  kicker="Comparison with frontier end-to-end VLA policies"
+  title="Frontier VLAs seated no plug in 60 trials."
+  lede="We fine-tuned π0, π0.5 and SmolVLA with LoRA (30,000 steps, 50 demonstrations per task) and ran 20 trials per task. VLAs do not detect completion, so trials ended at a 90 s limit and were scored afterwards; the Teachable Robot is scored at the stricter level V."
+/>
+
+<div class="tr-details">
+<Tabs defaultValue="vla">
+  <TabsList>
+    <TabsTrigger value="vla">Reproduced VLAs</TabsTrigger>
+    <TabsTrigger value="pi06">Published π0.6</TabsTrigger>
+    <TabsTrigger value="levels">Success levels</TabsTrigger>
+  </TabsList>
+  <TabsContent value="vla">
+
+| Task (strict criterion) | $\pi_0$ | SmolVLA | $\pi_{0.5}$ | Teachable Robot (level V) |
+| :--- | :---: | :---: | :---: | :---: |
+| Plugging (plug fully inserted) | 0/20 | 0/20 | 0/20 | **18/20 (90%)** |
+| Wiping (area completely cleaned) | 1/20 | 2/20 | 7/20 (35%) | **5/5 (100%)** |
+
+Under a loose criterion the same policies succeeded in 40–80% of plugging trials, which shows how strongly reported rates depend on the success definition.
+
+  </TabsContent>
+  <TabsContent value="pi06">
+
+Published $\pi_{0.6}$ results (operator-labelled, levels I–II, single object) were not reproduced by us. The differences in success definition and platform limit this comparison.
+
+| Setting | $\pi_{0.6}$ base | $\pi_{0.6}$ + RLT | Teachable Robot (level V, whole process) |
+| :--- | :---: | :---: | :---: |
+| Screw installation, full task | ~7% | ~47% | 97% (screwing) |
+| Ethernet insertion, critical phase only | ~98% | ~100% | 90% (plugging) |
+| Robot time to train | 75–900 min for one task | | 18.5 min (plugging, both connectors) |
+
+  </TabsContent>
+  <TabsContent value="levels">
+    <Figure>
+      <Picture slot="figure" src={successDefinition} alt="Success rate ranges for each method across five success levels, from operator-labelled critical phase to robot-ended, within-tolerance unit acceptance." />
+      <Fragment slot="caption">**Success rate depends on the success definition.** Rows are methods and columns success levels I–V, from least to most strict. At level V the robot ends the process itself and every unit must lie within tolerance. The dashed line marks the world-class quality rate of 99%.</Fragment>
+    </Figure>
+  </TabsContent>
+</Tabs>
+</div>
+
+
+### How published benchmarks define success
+
+<Wide>
+<DotMatrix
+  id="benchmarks"
+  groups={[
+    { label: "Processes", cols: [
+      { key: "peg", label: "Peg insertion" }, { key: "conn", label: "Connector plugging" }, { key: "screw", label: "Screwing" },
+      { key: "unscrew", label: "Unscrewing" }, { key: "inject", label: "Injection" }, { key: "wipe", label: "Wiping" }, { key: "other", label: "Other assembly" } ] },
+    { label: "Success definition", arrow: "stricter →", cols: [
+      { key: "l1", bar: 1, label: "I", title: "Operator ends and labels the critical phase" },
+      { key: "l2", bar: 2, label: "II", title: "Operator ends and labels the full task" },
+      { key: "l3", bar: 3, label: "III", title: "Time limit, loose criterion" },
+      { key: "l4", bar: 4, label: "IV", title: "Time limit, strict criterion" },
+      { key: "l5", bar: 5, label: "V", emph: "Required in production", title: "Strictest: the robot ends the complete process itself and every unit lies within tolerance, as unit acceptance in production requires" } ] },
+    { label: "New object", cols: [ { key: "same", label: "Same model" } ] },
+  ]}
+  textCol="Reported success"
+  rows={[
+    { label: "Teachable Robot", note: "clearance < 0.03 / 0.07 mm (pegs); retained parts", ours: true, cells: { peg: "y", conn: "y", screw: "y", unscrew: "y", inject: "y", wipe: "y", l5: "y", same: "y" }, text: "92% of 125 trials (16 specimens)" },
+    { label: "IndustReal", note: "clearance 0.5–0.6 mm", cells: { peg: "y", conn: "y", other: "y", l3: "y", same: "x" }, text: "77% pegs, 93% gears, 85% connectors" },
+    { label: "PAKT", note: "clearance 2 mm (peg); RAM, fixture, busbar", cells: { peg: "y", other: "y", l2: "y", same: "x" }, text: "98–100%" },
+    { label: "Meng et al.", note: "clearance 1.5, 0.25, 0.05 mm", cells: { peg: "y", l1: "y", same: "x" }, text: "67% at 0.05 mm" },
+    { label: "GaP", note: "USB-C, retained", cells: { conn: "y", l4: "y", same: "x" }, text: "93%" },
+    { label: "π0.6 with RLT", note: "Ethernet, screw installation", cells: { conn: "y", screw: "y", l1: "y", l2: "y", same: "x" }, text: "47% screw (full task)" },
+  ]}
+  footer={{ label: "Studies that cover it", values: { peg: "4", conn: "4", screw: "2", unscrew: "1", inject: "1", wipe: "1", other: "2", l1: "2", l2: "2", l3: "1", l4: "1", l5: "1", same: "1" } }}
+  legend={[
+    { sym: "y", label: "covered" },
+    { sym: "x", label: "trained, fine-tuned or refined per task, part family or object" },
+  ]}
+  caption="Success levels: I and II, an operator ends and labels the critical phase (I) or the full task (II); III and IV, a time limit ends the task and a loose (III) or strict (IV) criterion is checked; V, the strictest and the level real production requires, the robot ends the complete process itself and every unit lies within tolerance; an operator or a time limit (I–IV) would stop a production line."
+/>
+</Wide>
+
+<Section
+  id="cost"
+  kicker="Teaching cost"
+  title="Minutes of teaching, not hours of fine-tuning."
+  lede="Each basic operation was taught from 0.7 to 31.2 min of recordings, 7.4 min on average. A complete process needed 1.8 to 34.8 min; a new specimen of a taught process needed none."
+/>
+
+| | Parameters | Training work (steps × parameters) |
+| :--- | :---: | :---: |
+| VLA fine-tuned to one object ($\pi_0$ / $\pi_{0.5}$) | $3.3\times10^{9}$ | $9.9\times10^{13}$ |
+| Tactile memory of one basic operation | $1.5\times10^{5}$ | **$7.5\times10^{7}$ to $6\times10^{8}$** |
+
+That is $1.7\times10^{5}$ to $1.3\times10^{6}$ times less training work (the memory step count is an estimate).
+
+<Section
+  kicker="Process structure"
+  title="Histories group by process, not by specimen."
+  lede="All 125 trials cluster by process (PERMANOVA R² = 0.94, P = 0.001). Over the 120 trials of the five endpoint-directed processes, process explains 54% of the variance in the recorded interaction histories, specimen within process only 4%, and repeated trials on the same specimen the remaining 42% (P < 0.001); the process effect stays significant when tested against the variation between specimens (pseudo-F = 22.4, P < 0.001). A different connector, screw, peg, or tissue moves the history about one tenth as much as a different process does."
+/>
+
+### Limitations
+
+The experiments cover six processes and 16 specimens on one 7-DoF robot, so reuse is shown across these tested specimens. Experts (the authors) defined the BOs, interaction channels, and interaction events, acted as the planner, and marked the sense of success by hand. Specimen placement was not varied systematically, and wiping was evaluated in only five trials.
+
+<Section
+  id="code"
+  kicker="Code"
+  title="Everything the robot runs, in one repository."
+  lede="The release contains exactly what the teaching GUI runs: the GUI, the robot node with one task per process, the completion detectors with their trained models, the training scripts, the controllers, and the scripts behind the paper's analyses."
+/>
+
+<div class="tr-code-cta not-prose">
+  <a class="tr-code-btn" href={`${base}teachable_robot_code.zip`} download="teachable_robot_code.zip">Download the code (zip, 10 MB)</a>
+  <span class="tr-code-meta">GitHub repository: [REPO_URL] · recorded runs (735 MB of CSV) on the dataset page</span>
+</div>
+
+<div class="tr-details">
+<Tabs defaultValue="layout">
+  <TabsList>
+    <TabsTrigger value="layout">What is inside</TabsTrigger>
+    <TabsTrigger value="run">Build and run</TabsTrigger>
+    <TabsTrigger value="processes">Processes and models</TabsTrigger>
+    <TabsTrigger value="license">License and safety</TabsTrigger>
+  </TabsList>
+  <TabsContent value="layout">
+
+```text
+src/
+  teachable_robot_gui/        Qt5 GUI: teach (guiding, act-out), train the detectors, run a process
+  panda/                      robot node (ROS 1, libfranka): task and skill framework, real.launch
+    usr/tasks/task_demo/      one task (process graph) per process
+    usr/skills/demo_skills/   one skill per process (its basic operations); *_data/ receive recordings
+    usr/skills/training/      labelling, training and evaluation scripts the GUI runs
+    usr/controllers/          the 5 force/impedance controllers (prebuilt libraries + headers)
+  detection_models/           completion detectors (the sense of success) + trained models
+  feature_extraction/         camera features (visuo-tactile wiping only)
+  panda_msgs_srvs/            messages and services
+analysis/                     scripts behind the paper's analyses and figures
+start_real.sh                 what the GUI calls: ./start_real.sh <task> [threshold] <use_camera>
+tools/set_workspace_path.sh   points the absolute paths in the sources to your checkout
+```
+
+  </TabsContent>
+  <TabsContent value="run">
+
+Requirements: ROS 1 (catkin), libfranka and a Franka robot, Eigen3, orocos_kdl, OpenCV, librealsense2 (camera tasks only), Python 3 with PyTorch, NumPy, pandas and matplotlib, and Qt5 for the GUI.
+
+```bash
+./tools/set_workspace_path.sh          # once: fill in the absolute paths
+catkin_make && source devel/setup.bash
+echo "<robot ip>" > robot_ip
+
+# GUI: build it in src/teachable_robot_gui/build_debug
+cd src/teachable_robot_gui && mkdir -p build_debug && cd build_debug
+cmake .. && make && ./teachable_robot_gui
+
+# or start a process directly
+./start_real.sh plugging false
+```
+
+  </TabsContent>
+  <TabsContent value="processes">
+
+| Process (task) | Detector node | Models |
+| :--- | :--- | :--- |
+| Plugging (`plugging`) | `plug_usb_detection_code.py` | `lstm_contact`, `lstm_socket_epoch010`, `lstm_plug_epoch120` |
+| Insertion (`insertion`) | `peg_in_hole_detection_code.py` | `lstm_contact`, `lstm_hole`, `lstm_peg` |
+| Screwing (`screwing`) | `multi_phase_detector.py` | `lstm_contact`, `lstm_screw_epoch150` |
+| Unscrewing (`unscrewing`) | `unscrew_detection_code.py` | `lstm_contact`, `yeni30`, `lstm_unscrew2_no_ip_epoch030` |
+| Injection (`injection`) | `multi_phase_detector.py` | `lstm_contact`, `lstm_injection_epoch010_2` |
+| Wiping (`polishing`, `visuo-tactile-wiping`) | `polishing_detection_code.py` | `lstm_contact`, `yeni30`, `lstm_plug_epoch060` |
+
+Guiding and teaching record demonstrations and use no detector. A human-safety monitor (`interaction_power_monitor.py`) runs alongside every detector.
+
+  </TabsContent>
+  <TabsContent value="license">
+
+The robot node, detectors and scripts are released under Apache-2.0. The GUI compiles in QCustomPlot and is therefore under GPL-3.0-or-later. The force/impedance controllers ship as prebuilt Linux x86_64 libraries generated from Simulink models.
+
+This code commands a real robot in contact with its environment. Use it only with appropriate safety measures, reduced speeds and an emergency stop within reach.
+
+  </TabsContent>
+</Tabs>
+</div>
+
+<Section
+  id="dataset"
+  kicker="Dataset"
+  title="Every recorded run, as it was measured."
+  lede="187 runs on 23 specimens, one CSV per run: pose, velocity, wrench, the authority weight of each basic operation, joint torques, and the power and energy channels, sampled by the controller. These are the recordings behind the paper's analyses and figures."
+/>
+
+<div class="tr-code-cta not-prose">
+  <a class="tr-code-btn" href="[DATASET_URL]">Download the dataset (zip, 250 MB)</a>
+  <span class="tr-code-meta">735 MB of CSV unpacked · hosted on [Zenodo, DOI]</span>
+</div>
+
+<div class="tr-details">
+<Tabs defaultValue="files">
+  <TabsList>
+    <TabsTrigger value="files">Runs per specimen</TabsTrigger>
+    <TabsTrigger value="columns">What each row holds</TabsTrigger>
+    <TabsTrigger value="use">Reproduce the figures</TabsTrigger>
+  </TabsList>
+  <TabsContent value="files">
+
+| Process | Specimen folders (runs) |
+| :--- | :--- |
+| Plugging | `plug-usb` (10), `plug-ethernet` (10), `usb_sp` (10), `usb_fp` (10), `hdmi` (10), `eth` (10) |
+| Insertion | `peg-short` (10), `peg-thin` (11), `star` (12), `square` (2), `cylinder` (2) |
+| Screwing | `screw-hex_6.12` (10), `screw-hex_6.20` (10), `screw-wood_tx10.12` (12) |
+| Unscrewing | `screw-hex_6.12` (10), `screw-hex_6.20` (10), `screw-wood_tx10.12` (12) |
+| Injection | `vein` (10), `muscle` (11) |
+| Wiping | `planar` (2), `disturbed` (1), `inclined` (1), `curved` (1) |
+
+Files are named `<date-time>_<process|success|fail>.csv`; where the name ends in `success` or `fail`, it gives the outcome of the run.
+
+  </TabsContent>
+  <TabsContent value="columns">
+
+| Columns | Meaning |
+| :--- | :--- |
+| `time_s`, `state` | time since the start of the run; the active basic operation |
+| `p_*`, `q_*` | end-effector position and orientation (quaternion) |
+| `v_*`, `w_x…w_z` | linear and angular velocity |
+| `Ft*`, `Mt*` | measured force and moment |
+| `w_go`, `w_contact`, … | authority weight of each basic operation, summing to one |
+| `tau_cmd_*`, `tau_meas_*`, `dq_*` | commanded and measured joint torques, joint velocities |
+| `interaction_power`, `external_power`, `robot_power`, `kinetic_energy`, `potential_energy` | power and energy channels (`interaction_power` is the force reaction power to the environment) |
+| remaining columns | process-specific flags and detector outputs, e.g. `in_contact`, `socket_found`, `plug_found` |
+
+  </TabsContent>
+  <TabsContent value="use">
+
+Unpack the dataset into the code repository and run the analysis scripts from its root:
+
+```bash
+unzip teachable_robot_dataset.zip
+cp -r teachable_robot_dataset/*_data teachable_robot/src/panda/usr/skills/demo_skills/
+cd teachable_robot && python3 analysis/<script>.py   # plots go to newplots/
+```
+
+  </TabsContent>
+</Tabs>
+</div>
+
+<Section id="cite" kicker="Cite" title="BibTeX" />
+
+```bibtex
+@article{karacan_teachable_robot,
+  title   = {The Teachable Robot: Tactile process memory and structure transfer expertise via a sense of success},
+  author  = {Karacan, K{\"u}bra and Chen, Lingyun and Haddadin, Sami},
+  journal = {[JOURNAL]},
+  year    = {[YEAR]},
+  note    = {TODO: add volume, pages, DOI once published}
+}
+```
+
+## Acknowledgments
+
+**Funding.** The authors gratefully acknowledge the funding of this work by the Deutsche Forschungsgemeinschaft through the Gottfried Wilhelm Leibniz Programme (award to S. Haddadin; grant no. HA7372/3-1).
+
+**Author contributions.** K.K. and S.H. conceived the study, developed the method, designed the experiments, and wrote the manuscript. K.K. performed the experiments, and K.K. and S.H. analyzed the data. L.C. contributed to the experimental setup, performed experiments, and revised the manuscript. S.H. supervised the research and acquired funding. All authors read and approved the manuscript.
+
+**Competing interests.** S. Haddadin has a potential conflict of interest as the inventor of the Franka Emika robot technology.

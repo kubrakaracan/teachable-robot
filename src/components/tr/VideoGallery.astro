@@ -1,0 +1,149 @@
+---
+// Experiment videos, grouped the way the authors ordered them in their slides.
+// Captions follow the authors' own slide descriptions. Files live in public/videos/.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+type Clip = { file: string; title: string; note?: string; tag?: "ours" | "vla" | "human"; auto?: boolean; portrait?: boolean; wide43?: boolean };
+type Group = { id: string; label: string; lede: string; clips: Clip[]; split?: { tag: Clip["tag"]; head: string }[] };
+const groups: Group[] = [
+  {
+    id: "teach", label: "The expert",
+    lede: "Passing on this knowledge resembles teaching an apprentice: the expert shows the task, lets the apprentice try, and corrects by feel until the apprentice knows what a successful outcome feels like. It lies in how a worker makes contact, reads resistance, controls force and compliance, and adapts as the interaction unfolds.",
+    clips: [
+      { file: "s1-manual", title: "Done by hand by a human expert", tag: "human", auto: true },
+      { file: "s2-actout", title: "Act-out: teaching like an apprentice", tag: "human" },
+    ],
+  },
+  {
+    id: "blend", label: "Memory vs. sequential",
+    lede: "Plugging, screw-driving and insertion, run with memory-driven blending and with sequential switching on physical cues.",
+    clips: [{ file: "s3-blending", title: "Memory-driven blending vs. sequential switching", tag: "ours" }],
+  },
+  {
+    id: "vla", label: "vs. π0.5",
+    split: [{ tag: "ours", head: "Teachable Robot" }, { tag: "vla", head: "π0.5, fine-tuned (wrist camera)" }],
+    lede: "Plugging by the Teachable Robot and by a fine-tuned π0.5 policy. In the paper's 20 plugging trials per policy, π0, π0.5 and SmolVLA seated no plug.",
+    clips: [
+      { file: "s4-ours-usb", title: "USB plugging", tag: "ours", auto: true, portrait: true },
+      { file: "s4-ours-ethernet", title: "Ethernet plugging", tag: "ours", portrait: true },
+      { file: "s4-pi05-trial1", title: "USB insertion, trial 1", tag: "vla" },
+      { file: "s4-pi05-trial2", title: "USB insertion, trial 2", tag: "vla" },
+      { file: "s4-pi05-trial3", title: "USB insertion, trial 3", tag: "vla" },
+    ],
+  },
+  {
+    id: "screw", label: "Screwing & unscrewing",
+    lede: "Unscrewing as well as screwing, and both back to back on screws of different sizes, heads and materials: hex and TX screws in metal blocks and screws in a wooden frame. Each process is taught once; new screws need no retraining.",
+    clips: [
+      { file: "s5-unscrew-hex", title: "Unscrewing: hex screw", tag: "ours", auto: true, portrait: true },
+      { file: "s5-unscrew-tx", title: "Unscrewing: TX screw", tag: "ours", auto: true, portrait: true },
+      { file: "s5-screw-hex-tx", title: "Consecutive unscrewing and screwing: hex 6.20 and TX10.12", tag: "ours", portrait: true },
+      { file: "s6-consecutive-screwing", title: "Consecutive screwing into wood: positions taught once, executed repetitively", tag: "ours", auto: true },
+    ],
+  },
+  {
+    id: "wipe", label: "Wiping",
+    lede: "Wiping planar, disturbed, inclined and curved surfaces.",
+    clips: [
+      { file: "s7-wiping", title: "Planar surface, with disturbances", tag: "ours" },
+      { file: "s7-wiping-inclined", title: "Inclined surface", tag: "ours" },
+      { file: "s7-wiping-curved", title: "Curved surface", tag: "ours" },
+    ],
+  },
+  {
+    id: "xdomain", label: "Cross-domain transfer",
+    lede: "From industry to healthcare: needle injection, from the act-out to vein and muscle phantoms.",
+    clips: [
+      { file: "s9-injection", title: "Injection: act-out", tag: "ours" },
+      { file: "s10-muscle", title: "Injection: muscle phantom", tag: "ours", auto: true, portrait: true },
+      { file: "s10-vein", title: "Injection: vein phantom", tag: "ours", auto: true, portrait: true },
+    ],
+  },
+  {
+    id: "apps", label: "Applications",
+    lede: "A recycling-factory use case.",
+    clips: [
+      { file: "s8-recycling", title: "Use case: recycling factory", tag: "ours", auto: true },
+    ],
+  },
+  {
+    id: "overview", label: "Overview",
+    lede: "The whole system in one video: teaching, the processes, and the user interface.",
+    clips: [{ file: "s6-overview", title: "Overview of the Teachable Robot" }],
+  },
+];
+const tagText = { ours: "Teachable Robot", vla: "VLA baseline", human: "Human expert" };
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const clip = (c: Clip, noTag: boolean) => {
+  const cls = ["tr-vids__clip", c.portrait ? "is-portrait" : "", c.wide43 ? "is-43" : ""].join(" ");
+  const v = `<video src="${base}videos/${c.file}.mp4" poster="${base}videos/posters/${c.file}.jpg" muted playsinline controls preload="none"${c.auto ? ' loop data-auto="1"' : ""} aria-label="${esc(c.title)}"></video>`;
+  const tag = c.tag && !noTag ? `<span class="tr-vids__tag is-${c.tag}">${tagText[c.tag]}</span>` : "";
+  return `<figure class="${cls}"><div class="tr-vids__frame">${v}${tag}</div><figcaption>${esc(c.title)}</figcaption></figure>`;
+};
+---
+
+<div class="tr-vids not-prose" data-tr-vids>
+  <div class="tr-vids__tabs" role="tablist" aria-label="Video groups">
+    {groups.map((g, i) => (
+      <button type="button" role="tab" class="tr-vids__tab" aria-selected={i === 0 ? "true" : "false"} data-vtab={g.id}>
+        {g.label}<span class="tr-vids__count">{g.clips.length}</span>
+      </button>
+    ))}
+  </div>
+  {groups.map((g, i) => (
+    <section class="tr-vids__panel" data-vpanel={g.id} hidden={i !== 0}>
+      <p class="tr-vids__lede">{g.lede}</p>
+      {g.split ? (
+        <div class="tr-vids__split">
+          {g.split.map((sp) => (
+            <div class={`tr-vids__col is-${sp.tag}`}>
+              <p class="tr-vids__colhead">{sp.head}</p>
+              <div class="tr-vids__grid is-sub">
+                {g.clips.filter((c) => c.tag === sp.tag).map((c) => <Fragment set:html={clip(c, true)} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          {g.clips.some((c) => !c.portrait) && (
+            <div class={`tr-vids__grid is-land n${g.clips.filter((c) => !c.portrait).length}`}>
+              {g.clips.filter((c) => !c.portrait).map((c) => <Fragment set:html={clip(c, false)} />)}
+            </div>
+          )}
+          {g.clips.some((c) => c.portrait) && (
+            <div class="tr-vids__grid is-port">
+              {g.clips.filter((c) => c.portrait).map((c) => <Fragment set:html={clip(c, false)} />)}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  ))}
+  <p class="tr-vids__foot">Videos play at real speed, muted.</p>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-tr-vids]").forEach((root) => {
+      const tabs = [...root.querySelectorAll("[data-vtab]")];
+      const panels = [...root.querySelectorAll("[data-vpanel]")];
+      const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+        const v = e.target;
+        if (e.isIntersecting && !v.closest("[hidden]")) { v.play && v.play().catch(() => {}); }
+        else if (!v.paused) v.pause();
+      }), { threshold: 0.35 }) : null;
+      root.querySelectorAll("video[data-auto]").forEach((v) => io && io.observe(v));
+      tabs.forEach((t) => t.addEventListener("click", () => {
+        tabs.forEach((x) => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+        panels.forEach((p) => {
+          const on = p.dataset.vpanel === t.dataset.vtab;
+          p.hidden = !on;
+          p.querySelectorAll("video").forEach((v) => {
+            if (!on) v.pause();
+            else if (v.dataset.auto) v.play && v.play().catch(() => {});
+          });
+        });
+      }));
+    });
+  })();
+</script>

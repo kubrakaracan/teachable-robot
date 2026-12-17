@@ -1,0 +1,154 @@
+---
+// Fig. 4 with clickable panels B and C that open the Basic Operation library (Fig. S2).
+// All BO names, force profiles, completion evidence and process sequences are read from fig_bo_library.pdf.
+import { Picture } from "astro:assets";
+import teaching from "../../assets/teaching.png";
+import boLibrary from "../../assets/bo-library.png";
+
+const phases = {
+  approach: { label: "Approach", color: "#1f77b4" },
+  contact: { label: "Establish contact", color: "#2a9d8f" },
+  search: { label: "Search or align", color: "#f0a500" },
+  critical: { label: "Critical phase", color: "#e06a1b" },
+  retract: { label: "Retract", color: "#d97cb4" },
+};
+type Phase = keyof typeof phases;
+const bos: { id: string; name: string; phase: Phase; force: string; evidence: string }[] = [
+  { id: "approach", name: "Approach", phase: "approach", force: "zero wrench", evidence: "arrival" },
+  { id: "contact", name: "Establish contact", phase: "contact", force: "zero wrench, pose advance", evidence: "contact detector" },
+  { id: "hole", name: "Find hole", phase: "search", force: "spiral, axial 9 N", evidence: "boundary detector" },
+  { id: "socket", name: "Find socket", phase: "search", force: "rotated spiral, axial 3–6 N", evidence: "boundary detector" },
+  { id: "roi", name: "Find ROI or screw", phase: "search", force: "directed lateral 5 N, axial 3 N", evidence: "boundary detector" },
+  { id: "contour", name: "Follow contour", phase: "search", force: "held, normal 55 N", evidence: "alignment detector" },
+  { id: "insert", name: "Insert", phase: "critical", force: "axial 15 N, lateral dither", evidence: "boundary detector" },
+  { id: "plug", name: "Plug", phase: "critical", force: "axial 30 N, moment guard", evidence: "boundary detector" },
+  { id: "screw", name: "Screw", phase: "critical", force: "axial 35 N", evidence: "boundary detector" },
+  { id: "unscrew", name: "Unscrew", phase: "critical", force: "axial ramp to 35 N", evidence: "boundary detector" },
+  { id: "inject", name: "Injection", phase: "critical", force: "axial ramp to 3 N", evidence: "boundary detector" },
+  { id: "path", name: "Follow path", phase: "critical", force: "path motion, normal 55 N", evidence: "planner completion" },
+  { id: "retract", name: "Retract", phase: "retract", force: "pulsed axial pull", evidence: "withdrawal" },
+];
+const processes = [
+  { id: "unscrewing", name: "Unscrewing", domain: "disassembly", n: 3, seq: ["approach", "contact", "roi", "unscrew", "retract"] },
+  { id: "screwing", name: "Screwing", domain: "assembly", n: 3, seq: ["approach", "contact", "roi", "screw", "retract"] },
+  { id: "plugging", name: "Plugging", domain: "assembly", n: 2, seq: ["approach", "contact", "socket", "plug", "retract"] },
+  { id: "insertion", name: "Insertion", domain: "assembly", n: 2, seq: ["approach", "contact", "hole", "insert", "retract"] },
+  { id: "wiping", name: "Wiping", domain: "surface operation", n: 4, seq: ["approach", "contact", "contour", "path"], loop: true },
+  { id: "injection", name: "Injection", domain: "healthcare", n: 2, seq: ["approach", "contact", "roi", "inject", "retract"] },
+];
+const byId = Object.fromEntries(bos.map((b) => [b.id, b]));
+---
+
+<figure class="tr-teach not-prose">
+  <div class="tr-teach__stage"><div class="tr-teach__img">
+    <Picture src={teaching} alt="An expert guides the robot through unscrewing a hex screw; the demonstration is split into five steps forming a process graph, and at run time tactile process memory converts measurements into boundary evidence and authority weights." />
+    <button type="button" class="tr-teach__hot tr-teach__hot--b" data-open-bo="unscrewing" aria-label="Open the basic operation library behind the process structure">
+      <span class="tr-teach__tag">Where do these steps come from? <b>Open the BO library</b></span>
+    </button>
+    <button type="button" class="tr-teach__hot tr-teach__hot--c" data-open-bo="unscrewing" aria-label="Open the basic operation library">
+      <span class="tr-teach__tag">All 13 basic operations <b>→</b></span>
+    </button>
+  </div></div>
+  <p class="tr-teach__hint"><span class="tr-teach__pulse"></span>Click the process structure (B) or the basic operations (C) to see the library every process is built from.</p>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<dialog class="tr-bo not-prose" aria-labelledby="tr-bo-title">
+  <div class="tr-bo__inner">
+    <header class="tr-bo__head">
+      <div>
+        <p class="tr-kicker">Basic operation library</p>
+        <h3 id="tr-bo-title" class="tr-bo__title">13 basic operations. Six processes. Each process is a sequence of library entries.</h3>
+      </div>
+      <button type="button" class="tr-bo__close" data-close-bo aria-label="Close">✕</button>
+    </header>
+
+    <div class="tr-bo__procs" role="tablist" aria-label="Process">
+      {processes.map((p, i) => (
+        <button type="button" role="tab" class="tr-bo__proc" aria-selected={i === 0 ? "true" : "false"}
+          data-proc={p.id} data-seq={p.seq.join(",")}>
+          <span class="tr-bo__proc-name">{p.name}</span>
+          <span class="tr-bo__proc-meta">{p.domain} · {p.n} specimens</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="tr-bo__pipes">
+      {processes.map((p, i) => (
+        <ol class="tr-bo__pipe" data-pipe={p.id} hidden={i !== 0}>
+          {p.seq.map((id) => {
+            const b = byId[id];
+            return (
+              <li style={`--c:${phases[b.phase].color}`}>
+                <span class="tr-bo__pipe-name">{b.name}</span>
+                <span class="tr-bo__pipe-ev">ends on: {b.evidence}</span>
+              </li>
+            );
+          })}
+          {p.loop && <li class="tr-bo__loop">↺ alternate until coverage</li>}
+        </ol>
+      ))}
+    </div>
+
+    <div class="tr-bo__lib">
+      {(Object.keys(phases) as Phase[]).map((ph) => (
+        <div class="tr-bo__group" style={`--c:${phases[ph].color}`}>
+          <p class="tr-bo__phase">{phases[ph].label}</p>
+          <div class="tr-bo__cards">
+            {bos.filter((b) => b.phase === ph).map((b) => (
+              <div class="tr-bo__card" data-bo={b.id}>
+                <span class="tr-bo__name">{b.name}</span>
+                <span class="tr-bo__force">{b.force}</span>
+                <span class="tr-bo__ev">{b.evidence}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <p class="tr-bo__note">Approach, Establish contact, and Retract are taught once and shared by every process; Find ROI or screw is shared by screwing, unscrewing, and injection. 16 benchmark specimens in total.</p>
+
+    <details class="tr-bo__fig">
+      <summary>Show the full figure (Fig. S2) with stiffness patterns</summary>
+      <Picture src={boLibrary} alt="Basic Operation library with stiffness pattern, force profile and completion evidence per BO, grouped by phase, and the six processes composed from library BOs." />
+      <p class="tr-bo__cap"><b>Basic Operation library and process composition.</b> Each BO is shown with its stiffness pattern, force profile, and completion evidence, grouped by phase (A). The six processes are sequences of library BOs, grouped by domain, with the number of specimens per process (B).</p>
+    </details>
+  </div>
+</dialog>
+
+<script is:inline>
+(() => {
+  const dlg = document.querySelector("dialog.tr-bo");
+  if (!dlg) return;
+  const procs = dlg.querySelectorAll("[data-proc]");
+  const cards = dlg.querySelectorAll("[data-bo]");
+  const select = (id) => {
+    procs.forEach((b) => {
+      const on = b.dataset.proc === id;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) {
+        const seq = b.dataset.seq.split(",");
+        cards.forEach((c) => {
+          const k = seq.indexOf(c.dataset.bo);
+          c.classList.toggle("is-used", k >= 0);
+          c.dataset.order = k >= 0 ? String(k + 1) : "";
+        });
+      }
+    });
+    dlg.querySelectorAll("[data-pipe]").forEach((p) => {
+      p.hidden = p.dataset.pipe !== id;
+      if (!p.hidden) { p.classList.remove("is-in"); void p.offsetWidth; p.classList.add("is-in"); }
+    });
+  };
+  procs.forEach((b) => b.addEventListener("click", () => select(b.dataset.proc)));
+  document.querySelectorAll("[data-open-bo]").forEach((b) =>
+    b.addEventListener("click", () => {
+      select(b.dataset.openBo);
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    }));
+  dlg.querySelector("[data-close-bo]").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  select("unscrewing");
+})();
+</script>

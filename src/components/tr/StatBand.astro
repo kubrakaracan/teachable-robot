@@ -1,0 +1,54 @@
+---
+type Stat = {
+  value: string;      // final display text, e.g. "92"
+  suffix?: string;    // e.g. "%"
+  count?: boolean;    // animate numeric count-up
+  label: string;
+  detail: string;
+  tone?: "ours" | "vla" | "ink";
+};
+interface Props {
+  id?: string;
+  lead: string;
+  stats: Stat[];
+}
+const { id, lead, stats } = Astro.props;
+---
+
+<section id={id} class="tr-band full-bleed not-prose">
+  <p class="tr-band__lead">{lead}</p>
+  <div class="tr-band__grid">
+    {stats.map((s, i) => (
+      <div class:list={["tr-stat", `tone-${s.tone ?? "ink"}`, i === 0 && "is-primary"]}>
+        <p class="tr-stat__value">
+          <span data-count={s.count ? s.value : undefined}>{s.value}</span>
+          {s.suffix && <span class="tr-stat__suffix">{s.suffix}</span>}
+        </p>
+        <p class="tr-stat__label">{s.label}</p>
+        <p class="tr-stat__detail">{s.detail}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const els = document.querySelectorAll(".tr-stat [data-count]");
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = (el) => {
+      const target = parseFloat(el.dataset.count);
+      const t0 = performance.now(), dur = 1100;
+      const step = (t) => {
+        const p = Math.max(0, Math.min(1, (t - t0) / dur));
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toString();
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const obs = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { run(e.target); obs.unobserve(e.target); }
+    }), { threshold: 0.6 });
+    els.forEach((el) => { el.textContent = "0"; obs.observe(el); });
+  })();
+</script>

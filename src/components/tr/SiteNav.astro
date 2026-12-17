@@ -1,0 +1,47 @@
+---
+interface Item {
+  label: string;
+  href: string;
+}
+interface Props {
+  brand: string;
+  items: Item[];
+  cta?: Item;
+}
+const { brand, items, cta } = Astro.props;
+---
+
+<nav class="tr-nav not-prose" aria-label="Sections">
+  <div class="tr-nav__inner">
+    <a class="tr-nav__brand" href="#top">
+      <span class="tr-nav__mark" aria-hidden="true"></span>
+      {brand}
+    </a>
+    <ul class="tr-nav__links">
+      {items.map((it) => <li><a href={it.href}>{it.label}</a></li>)}
+      {cta && <li><a class="tr-nav__cta" href={cta.href}>{cta.label}</a></li>}
+    </ul>
+  </div>
+</nav>
+
+<script is:inline>
+  (() => {
+    const links = [...document.querySelectorAll(".tr-nav__links a[href^='#']")];
+    const targets = links
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (!("IntersectionObserver" in window)) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) =>
+            a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id),
+          );
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    targets.forEach((t) => obs.observe(t));
+  })();
+</script>
