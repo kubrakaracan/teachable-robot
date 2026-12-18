@@ -32,7 +32,7 @@ Sami Haddadin<sup>3,*</sup>
 
 Six contact-rich processes, 16 specimens, one model per process.
 
-<p align="center"><img src="docs/assets/process-wall.jpg" alt="Expert teaching, plugging, screwing, unscrewing, wiping and needle injection" width="100%"></p>
+<p align="center"><img src="docs/assets/processes.jpg" alt="Expert teaching, plugging, screwing, unscrewing, wiping and needle injection" width="100%"></p>
 
 | Process | Specimens | Success (level V) |
 | :--- | :--- | ---: |
