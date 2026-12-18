@@ -28,7 +28,7 @@ Sami Haddadin<sup>3,*</sup>
 
 ---
 
-## 🧩 Processes
+## Processes
 
 Six contact-rich processes, 16 specimens, one model per process.
 
@@ -44,7 +44,7 @@ Six contact-rich processes, 16 specimens, one model per process.
 | Unscrewing | hex 6.12, hex 6.20, wood TX10.12 | 24/30 |
 | **All** | **16 specimens** | **115/125 (92%)** |
 
-## 🧠 How it works
+## How it works
 
 <p align="center"><img src="src/assets/teaching.png" alt="What a person teaches the robot once: the expert guides the robot, the demonstration divides into basic operations, and tactile process memory turns the measured interaction into the authority weights of each basic operation" width="80%"></p>
 
@@ -53,7 +53,7 @@ Six contact-rich processes, 16 specimens, one model per process.
 - **Execute as a continuous flow.** At run time, the tactile process memory turns the measured interaction into completion evidence, and authority passes smoothly from one BO to the next through one force–impedance controller.
 - **Reuse on new specimens.** Nothing is retrained when the connector, screw, peg or tissue changes: the recorded interaction histories group by process (54% of variance) rather than by specimen (4%).
 
-## 🌐 This repository
+## This repository
 
 This repository holds the source of the [project page](https://kubrakaracan.github.io/teachable-robot/), built with [Astro](https://astro.build).
 
@@ -73,11 +73,11 @@ npm run dev      # live preview at http://localhost:4321/teachable-robot/
 
 Every push to `main` rebuilds the site and deploys it to GitHub Pages.
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 This work was funded by the Deutsche Forschungsgemeinschaft through the Gottfried Wilhelm Leibniz Programme (award to S. Haddadin; grant no. HA7372/3-1). The page is built on Roman Hauksson-Neill's [academic project page template](https://github.com/RomanHauksson/academic-project-astro-template).
 
-## 📝 Citation
+## Citation
 
 ```bibtex
 @article{karacan_teachable_robot,
